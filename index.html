@@ -55,6 +55,9 @@
     <link rel="mask-icon" href="assets/favicon.svg" color="#3C3B6E" />
     <link rel="manifest" href="manifest.json" />
 
+    <!-- Warm the status payload while CSS/JS parse for a faster first paint. -->
+    <link rel="preload" href="api/status.json" as="fetch" crossorigin="anonymous" />
+
     <!-- Stylesheets -->
     <link rel="stylesheet" href="src/css/styles.css" />
 
@@ -147,6 +150,10 @@
             <span id="health-pill" class="live-pill" role="status">
               <span class="live-pill__dot" aria-hidden="true"></span>
               <span id="health-pill-text">Checking</span>
+            </span>
+            <span id="season-pill" class="season-pill" hidden>
+              <span aria-hidden="true">✦</span>
+              <span id="season-pill-text"></span>
             </span>
             <div class="current-date">
               <span aria-hidden="true">📅</span>

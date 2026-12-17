@@ -226,6 +226,123 @@
     radial-gradient(circle at 52% 100%, rgba(125, 40, 85, 0.2), transparent 55%);
 }
 
+/* Calendar seasons auto-apply: Christmas → New Year → Winter (Eastern). */
+.season-christmas {
+  --accent-primary: #b91c3c;
+  --accent-primary-rgb: 185, 28, 60;
+  --accent-secondary: #166534;
+  --accent-gold: #c9a227;
+  --gradient-primary: linear-gradient(135deg, #b91c3c 0%, #166534 58%, #c9a227 100%);
+  --gradient-text: linear-gradient(135deg, #b91c3c 0%, #166534 55%, #a16207 100%);
+  --gradient-hero:
+    radial-gradient(circle at 12% 18%, rgba(185, 28, 60, 0.18), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(22, 101, 52, 0.16), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(201, 162, 39, 0.14), transparent 55%);
+}
+
+.dark-theme.season-christmas {
+  --gradient-text: linear-gradient(135deg, #fca5a5 0%, #86efac 55%, #fde68a 100%);
+  --gradient-hero:
+    radial-gradient(circle at 12% 18%, rgba(185, 28, 60, 0.28), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(22, 101, 52, 0.22), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(201, 162, 39, 0.18), transparent 55%);
+}
+
+.season-new-year {
+  --accent-primary: #0f172a;
+  --accent-primary-rgb: 15, 23, 42;
+  --accent-secondary: #b45309;
+  --accent-gold: #f59e0b;
+  --gradient-primary: linear-gradient(135deg, #0f172a 0%, #1e3a5f 48%, #f59e0b 100%);
+  --gradient-text: linear-gradient(135deg, #0f172a 0%, #1e3a5f 45%, #b45309 100%);
+  --gradient-hero:
+    radial-gradient(circle at 18% 20%, rgba(15, 23, 42, 0.14), transparent 44%),
+    radial-gradient(circle at 82% 14%, rgba(245, 158, 11, 0.2), transparent 38%),
+    radial-gradient(circle at 48% 100%, rgba(30, 58, 95, 0.12), transparent 55%);
+}
+
+.dark-theme.season-new-year {
+  --gradient-text: linear-gradient(135deg, #f8fafc 0%, #fde68a 55%, #fbbf24 100%);
+  --gradient-hero:
+    radial-gradient(circle at 18% 20%, rgba(248, 250, 252, 0.12), transparent 44%),
+    radial-gradient(circle at 82% 14%, rgba(245, 158, 11, 0.24), transparent 38%),
+    radial-gradient(circle at 48% 100%, rgba(30, 58, 95, 0.28), transparent 55%);
+}
+
+.season-winter {
+  --accent-primary: #0369a1;
+  --accent-primary-rgb: 3, 105, 161;
+  --accent-secondary: #334155;
+  --accent-gold: #94a3b8;
+  --gradient-primary: linear-gradient(135deg, #0ea5e9 0%, #1e3a5f 55%, #64748b 100%);
+  --gradient-text: linear-gradient(135deg, #0369a1 0%, #1e3a5f 60%, #475569 100%);
+  --gradient-hero:
+    radial-gradient(circle at 14% 16%, rgba(14, 165, 233, 0.16), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(148, 163, 184, 0.2), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(30, 58, 95, 0.12), transparent 55%);
+}
+
+.dark-theme.season-winter {
+  --gradient-text: linear-gradient(135deg, #bae6fd 0%, #e2e8f0 55%, #94a3b8 100%);
+  --gradient-hero:
+    radial-gradient(circle at 14% 16%, rgba(14, 165, 233, 0.24), transparent 44%),
+    radial-gradient(circle at 86% 18%, rgba(148, 163, 184, 0.18), transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(30, 58, 95, 0.22), transparent 55%);
+}
+
+body.season-christmas,
+body.season-new-year,
+body.season-winter {
+  background-image: var(--gradient-hero);
+  background-attachment: fixed;
+}
+
+body.season-christmas::before,
+body.season-new-year::before,
+body.season-winter::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.45;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(1px 1px at 28% 42%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 64% 22%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(1px 1px at 78% 58%, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1.5px 1.5px at 46% 76%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1px 1px at 88% 34%, rgba(255, 255, 255, 0.7), transparent);
+  animation: season-drift 28s linear infinite;
+}
+
+body.season-new-year::before {
+  background-image:
+    radial-gradient(1.5px 1.5px at 10% 20%, rgba(253, 224, 71, 0.9), transparent),
+    radial-gradient(1px 1px at 30% 48%, rgba(248, 250, 252, 0.85), transparent),
+    radial-gradient(1.5px 1.5px at 62% 16%, rgba(253, 224, 71, 0.8), transparent),
+    radial-gradient(1px 1px at 80% 62%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(1.5px 1.5px at 48% 78%, rgba(226, 232, 240, 0.8), transparent),
+    radial-gradient(1px 1px at 90% 30%, rgba(253, 224, 71, 0.7), transparent);
+}
+
+@keyframes season-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-40px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.season-christmas::before,
+  body.season-new-year::before,
+  body.season-winter::before {
+    animation: none;
+  }
+}
+
 /* =========================================================
    RESET & BASE
    ========================================================= */
@@ -257,6 +374,12 @@ body {
   flex-direction: column;
   transition: var(--transition-colors);
   overflow-x: hidden;
+  position: relative;
+}
+
+body > * {
+  position: relative;
+  z-index: 1;
 }
 
 img,
@@ -665,6 +788,24 @@ code {
   color: var(--error-color);
 }
 
+.season-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1_5);
+  padding: var(--space-2) var(--space-3_5);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.season-pill[hidden] {
+  display: none !important;
+}
+
 .hero__title {
   font-size: var(--font-size-5xl);
   margin-bottom: var(--space-3);
@@ -902,14 +1043,15 @@ code {
   background-color: var(--flag-blue);
 }
 
-.star {
-  color: var(--flag-white);
-  font-size: 0.45rem;
-  line-height: 1;
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.8);
-  user-select: none;
-  pointer-events: none;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3));
+.stars {
+  position: absolute;
+  inset: 0;
+  /* Approximate 50-star field without per-star DOM nodes. */
+  background-image: radial-gradient(circle, var(--flag-white) 0.9px, transparent 1.1px);
+  background-size: 13.2% 11.2%;
+  background-position: 6% 5%;
+  opacity: 0.95;
+  mask-image: radial-gradient(circle at center, #000 55%, transparent 100%);
 }
 
 .flag-shadow {
