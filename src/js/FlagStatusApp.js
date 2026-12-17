@@ -9,10 +9,7 @@ import { appStorage } from './utils/storage.js';
 import { calculateHistoryStats, normalizeHistory } from './utils/history.js';
 import { FlagDisplay } from './components/FlagDisplay.js';
 import { NotificationCenter } from './components/NotificationCenter.js';
-import {
-  applySeasonalTheme,
-  getSeasonalThemeLabel
-} from './utils/seasonalTheme.js';
+import { applySeasonalTheme, getSeasonalThemeLabel } from './utils/seasonalTheme.js';
 import {
   getDetailedFlagInfo,
   getNearestFederalHoliday,

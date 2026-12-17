@@ -30,7 +30,9 @@ export function getEasternDateParts(date = new Date()) {
     day: 'numeric'
   }).formatToParts(date);
 
-  const lookup = Object.fromEntries(parts.filter((p) => p.type !== 'literal').map((p) => [p.type, p.value]));
+  const lookup = Object.fromEntries(
+    parts.filter((p) => p.type !== 'literal').map((p) => [p.type, p.value])
+  );
 
   return {
     year: Number(lookup.year),

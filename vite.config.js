@@ -19,7 +19,10 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('/components/HistoryView')) return 'history';
-          if (id.includes('/components/SettingsModal') || id.includes('/components/EtiquetteModal')) {
+          if (
+            id.includes('/components/SettingsModal') ||
+            id.includes('/components/EtiquetteModal')
+          ) {
             return 'modals';
           }
           if (id.includes('/utils/flagInfo')) return 'flag-info';
