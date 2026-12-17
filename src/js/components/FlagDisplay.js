@@ -36,17 +36,14 @@ export class FlagDisplay {
    * Create the flag HTML structure
    */
   createFlagStructure() {
+    // Stripes + star field are pure CSS so first paint avoids 50+ DOM nodes.
     this.container.innerHTML = `
       <div class="flag-container" role="img" aria-label="${ARIA_LABELS.FLAG}" aria-describedby="flag-status-live">
         <div class="pole" aria-hidden="true"></div>
         <div class="flag" id="flag">
-          <div class="stripes" aria-hidden="true">
-            ${Array.from({ length: 13 }, () => '<div class="stripe"></div>').join('')}
-          </div>
+          <div class="stripes" aria-hidden="true"></div>
           <div class="union" aria-hidden="true">
-            <div class="stars" aria-hidden="true">
-              ${this.createStars()}
-            </div>
+            <div class="stars" aria-hidden="true"></div>
           </div>
         </div>
         <div class="flag-shadow" aria-hidden="true"></div>
@@ -54,51 +51,6 @@ export class FlagDisplay {
     `;
 
     this.flagElement = this.container.querySelector('.flag');
-  }
-
-  /**
-   * Create stars for the flag union
-   * @returns {string} HTML for stars
-   */
-  createStars() {
-    const stars = [];
-
-    // 50 stars arranged in 9 rows (alternating 6 and 5 stars)
-    // Rows 1, 3, 5, 7, 9: 6 stars each
-    // Rows 2, 4, 6, 8: 5 stars each
-    const starRows = [
-      { count: 6, offset: 0 }, // Row 1
-      { count: 5, offset: 0.5 }, // Row 2 (offset for staggered pattern)
-      { count: 6, offset: 0 }, // Row 3
-      { count: 5, offset: 0.5 }, // Row 4
-      { count: 6, offset: 0 }, // Row 5
-      { count: 5, offset: 0.5 }, // Row 6
-      { count: 6, offset: 0 }, // Row 7
-      { count: 5, offset: 0.5 }, // Row 8
-      { count: 6, offset: 0 } // Row 9
-    ];
-
-    starRows.forEach((row, rowIndex) => {
-      for (let i = 0; i < row.count; i++) {
-        const left = (i + row.offset) * (100 / 6) + 100 / 12; // Center the stars
-        const top = rowIndex * (100 / 9) + 100 / 18; // Distribute vertically
-
-        stars.push(`
-          <div class="star" style="
-            position: absolute;
-            left: ${left}%;
-            top: ${top}%;
-            transform: translate(-50%, -50%);
-            color: white;
-            font-size: 0.4rem;
-            line-height: 1;
-            text-shadow: 0 0 1px rgba(0, 0, 0, 0.5);
-          " aria-hidden="true">★</div>
-        `);
-      }
-    });
-
-    return stars.join('');
   }
 
   /**

@@ -16,7 +16,14 @@ export const API_CONFIG = {
   },
   TIMEOUT: 10000,
   RETRY_ATTEMPTS: 3,
-  RETRY_DELAY: 1000
+  RETRY_DELAY: 1000,
+  // Memory-cache windows: status updates ~every 15 minutes upstream;
+  // history changes only on verified transitions.
+  CACHE_TTL: {
+    STATUS: 60_000,
+    HISTORY: 300_000,
+    DEFAULT: 60_000
+  }
 };
 
 export const UPDATE_INTERVALS = {

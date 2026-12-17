@@ -9,9 +9,7 @@ import { appStorage } from './utils/storage.js';
 import { calculateHistoryStats, normalizeHistory } from './utils/history.js';
 import { FlagDisplay } from './components/FlagDisplay.js';
 import { NotificationCenter } from './components/NotificationCenter.js';
-import { HistoryView } from './components/HistoryView.js';
-import { SettingsModal } from './components/SettingsModal.js';
-import { EtiquetteModal } from './components/EtiquetteModal.js';
+import { applySeasonalTheme, getSeasonalThemeLabel } from './utils/seasonalTheme.js';
 import {
   getDetailedFlagInfo,
   getNearestFederalHoliday,
@@ -32,6 +30,8 @@ export class FlagStatusApp {
     this.historyView = null;
     this.settingsModal = null;
     this.etiquetteModal = null;
+    this.historyCache = null;
+    this.seasonalTheme = null;
 
     this.elements = {};
 
@@ -50,8 +50,12 @@ export class FlagStatusApp {
       this.initializeComponents();
       this.setupEventListeners();
       this.applyTheme();
+      this.applySeasonalTheme();
       this.updateDateDisplay();
-      this.dateInterval = setInterval(() => this.updateDateDisplay(), 60000);
+      this.dateInterval = setInterval(() => {
+        this.updateDateDisplay();
+        this.applySeasonalTheme();
+      }, 60000);
 
       await this.loadInitialStatus();
       this.startUpdateCycle();
@@ -75,6 +79,16 @@ export class FlagStatusApp {
       timeZone: 'America/New_York'
     }).format(now);
     dateElement.setAttribute('datetime', now.toISOString());
+  }
+
+  /** Auto-run Christmas → New Year → Winter chrome from the Eastern calendar. */
+  applySeasonalTheme() {
+    this.seasonalTheme = applySeasonalTheme(document.body);
+    const label = getSeasonalThemeLabel(this.seasonalTheme);
+    if (this.elements.seasonPill && this.elements.seasonPillText) {
+      this.elements.seasonPill.hidden = !label;
+      this.elements.seasonPillText.textContent = label ? `${label} theme` : '';
+    }
   }
 
   setupDOM() {
@@ -107,7 +121,9 @@ export class FlagStatusApp {
       sourceCheckCount: document.getElementById('source-check-count'),
       tributeBanner: document.getElementById('tribute-banner'),
       tributeMessage: document.getElementById('tribute-message'),
-      tributeSource: document.getElementById('tribute-source')
+      tributeSource: document.getElementById('tribute-source'),
+      seasonPill: document.getElementById('season-pill'),
+      seasonPillText: document.getElementById('season-pill-text')
     };
 
     const required = ['flagContainer', 'statusText', 'reason', 'lastUpdated', 'source'];
@@ -129,7 +145,8 @@ export class FlagStatusApp {
   initializeComponents() {
     this.flagDisplay = new FlagDisplay(this.elements.flagContainer);
     this.notifications = new NotificationCenter();
-    this.historyView = new HistoryView();
+    // HistoryView builds a large modal; create it on first open.
+    this.historyView = null;
     this.updateNotificationButton();
   }
 
@@ -194,9 +211,12 @@ export class FlagStatusApp {
     try {
       const cachedStatus = appStorage.getLastStatus();
       if (cachedStatus) {
+        // Paint cached status immediately so the first viewport is usable.
         await this.updateUI(cachedStatus, false);
+        this.hideLoading();
       }
-      await this.fetchAndUpdateStatus();
+
+      await this.fetchAndUpdateStatus({ forceRefresh: !cachedStatus });
     } catch (error) {
       console.error('Failed to load initial status:', error);
       const cachedStatus = appStorage.getLastStatus();
@@ -215,14 +235,14 @@ export class FlagStatusApp {
     }
   }
 
-  async fetchAndUpdateStatus() {
+  async fetchAndUpdateStatus({ forceRefresh = false } = {}) {
     try {
       const status =
         this.selectedState === 'US'
-          ? await api.getStatus()
-          : await api.getStatusForState(this.selectedState);
+          ? await api.getStatus({ forceRefresh })
+          : await api.getStatusForState(this.selectedState, { forceRefresh });
 
-      await this.updateUI(status);
+      await this.updateUI(status, forceRefresh || !this.currentStatus);
       appStorage.setLastStatus(status);
 
       if (this.retryTimeout) {
@@ -249,7 +269,8 @@ export class FlagStatusApp {
     this.updateVerification(status);
     this.updateTribute(status);
     this.updateEnhancedStatusDisplay(status);
-    await this.updateHeroStats();
+    // Hero stats hitch a ride on the history payload without blocking status paint.
+    void this.updateHeroStats();
 
     if (previousStatus && previousStatus.status !== status.status) {
       this.notifications.notifyStatusChange(status.status, status.reason);
@@ -564,9 +585,10 @@ export class FlagStatusApp {
   }
 
   /** Populates the at-a-glance stat chips in the hero section. */
-  async updateHeroStats() {
+  async updateHeroStats({ forceRefresh = false } = {}) {
     try {
-      const response = await api.getHistory();
+      const response = await api.getHistory({}, { forceRefresh });
+      this.historyCache = response;
       const stats = calculateHistoryStats(normalizeHistory(response.history));
 
       if (this.elements.statChanges) {
@@ -627,7 +649,8 @@ export class FlagStatusApp {
     }
 
     this.showLoading();
-    await this.fetchAndUpdateStatus();
+    await this.fetchAndUpdateStatus({ forceRefresh: true });
+    void this.updateHeroStats({ forceRefresh: true });
     this.hideLoading();
   }
 
@@ -706,8 +729,9 @@ export class FlagStatusApp {
     }
   }
 
-  openSettings() {
+  async openSettings() {
     if (!this.settingsModal) {
+      const { SettingsModal } = await import('./components/SettingsModal.js');
       this.settingsModal = new SettingsModal({
         getState: () => ({
           theme: this.theme,
@@ -739,23 +763,22 @@ export class FlagStatusApp {
     this.settingsModal.show();
   }
 
-  showFlagEtiquette() {
+  async showFlagEtiquette() {
     if (!this.etiquetteModal) {
+      const { EtiquetteModal } = await import('./components/EtiquetteModal.js');
       this.etiquetteModal = new EtiquetteModal();
     }
     this.etiquetteModal.show();
   }
 
-  openHistory() {
-    if (this.historyView) {
-      this.historyView.show();
-    } else {
-      this.notifications.showInApp(
-        'error',
-        'History Unavailable',
-        'History view is not available right now.'
-      );
+  async openHistory() {
+    if (!this.historyView) {
+      const { HistoryView } = await import('./components/HistoryView.js');
+      this.historyView = new HistoryView({
+        getCachedHistory: () => this.historyCache
+      });
     }
+    this.historyView.show();
   }
 
   showLoading() {

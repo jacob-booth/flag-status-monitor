@@ -24,6 +24,41 @@ export class APIError extends Error {
  */
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** In-memory response cache so status polls and hero stats do not re-hit the network. */
+const memoryCache = new Map();
+
+/**
+ * @param {string} key
+ * @param {number} ttlMs
+ * @returns {any|undefined}
+ */
+function readMemoryCache(key, ttlMs) {
+  const entry = memoryCache.get(key);
+  if (!entry) return undefined;
+  if (Date.now() - entry.at > ttlMs) {
+    memoryCache.delete(key);
+    return undefined;
+  }
+  return entry.data;
+}
+
+/**
+ * @param {string} key
+ * @param {any} data
+ */
+function writeMemoryCache(key, data) {
+  memoryCache.set(key, { at: Date.now(), data });
+}
+
+/**
+ * Clear cached API responses (useful after a manual refresh or tests).
+ * @param {string} [endpoint]
+ */
+export function clearApiCache(endpoint) {
+  if (endpoint) memoryCache.delete(endpoint);
+  else memoryCache.clear();
+}
+
 /**
  * Retry wrapper for async functions
  * @param {Function} fn - Function to retry
@@ -52,11 +87,22 @@ async function withRetry(fn, attempts = API_CONFIG.RETRY_ATTEMPTS, delay = API_C
  * Make HTTP request with modern fetch API
  * @param {string} endpoint - API endpoint
  * @param {Object} options - Fetch options
+ * @param {boolean} [options.forceRefresh] - Bypass memory + HTTP caches
+ * @param {number} [options.ttl] - Memory-cache TTL override
  * @returns {Promise<any>}
  */
 async function makeRequest(endpoint, options = {}) {
-  const isGet = !options.method || options.method === 'GET';
-  const cacheBuster = isGet ? `t=${Date.now()}` : '';
+  const { forceRefresh = false, ttl = API_CONFIG.CACHE_TTL.DEFAULT, ...fetchOptions } = options;
+  const isGet = !fetchOptions.method || fetchOptions.method === 'GET';
+
+  if (isGet && !forceRefresh) {
+    const cached = readMemoryCache(endpoint, ttl);
+    if (cached !== undefined) return cached;
+  }
+
+  // Only cache-bust on explicit refresh. Status JSON updates on a ~15 min
+  // Actions cadence, so letting the browser/CDN reuse a fresh response is faster.
+  const cacheBuster = isGet && forceRefresh ? `t=${Date.now()}` : '';
   const separator = endpoint.includes('?') ? '&' : '?';
   const url = `${API_CONFIG.BASE_URL}${endpoint}${cacheBuster ? separator + cacheBuster : ''}`;
 
@@ -65,12 +111,12 @@ async function makeRequest(endpoint, options = {}) {
 
   try {
     const response = await fetch(url, {
-      ...options,
-      cache: isGet ? 'no-store' : options.cache,
+      ...fetchOptions,
+      cache: isGet ? (forceRefresh ? 'no-store' : 'default') : fetchOptions.cache,
       signal: controller.signal,
       headers: {
-        'Content-Type': 'application/json',
-        ...options.headers
+        Accept: 'application/json',
+        ...fetchOptions.headers
       }
     });
 
@@ -85,7 +131,9 @@ async function makeRequest(endpoint, options = {}) {
       );
     }
 
-    return response.json();
+    const data = await response.json();
+    if (isGet) writeMemoryCache(endpoint, data);
+    return data;
   } catch (error) {
     clearTimeout(timeoutId);
 
@@ -141,26 +189,40 @@ function mapHalfStaffResponse(data, sourceUrl, scope) {
 export const api = {
   /**
    * Get current flag status
+   * @param {{ forceRefresh?: boolean }} [options]
    * @returns {Promise<Object>}
    */
-  async getStatus() {
-    return withRetry(() => makeRequest(API_CONFIG.ENDPOINTS.STATUS));
+  async getStatus(options = {}) {
+    return withRetry(() =>
+      makeRequest(API_CONFIG.ENDPOINTS.STATUS, {
+        ...options,
+        ttl: API_CONFIG.CACHE_TTL.STATUS
+      })
+    );
   },
 
   /**
    * Get flag status for a specific state via HalfStaff.org
    * @param {string} state
+   * @param {{ forceRefresh?: boolean }} [options]
    * @returns {Promise<Object>}
    */
-  async getStatusForState(state) {
+  async getStatusForState(state, options = {}) {
+    const cacheKey = `state:${state}`;
+    if (!options.forceRefresh) {
+      const cached = readMemoryCache(cacheKey, API_CONFIG.CACHE_TTL.STATUS);
+      if (cached !== undefined) return cached;
+    }
+
     const stateParam = state && state !== 'US' ? `?state=${encodeURIComponent(state)}` : '';
     const url = `https://halfstaff.org/wp-json/halfstaff/v1/widget${stateParam}`;
     const separator = url.includes('?') ? '&' : '?';
+    const requestUrl = options.forceRefresh ? `${url}${separator}t=${Date.now()}` : url;
 
-    const response = await fetch(`${url}${separator}t=${Date.now()}`, {
-      cache: 'no-store',
+    const response = await fetch(requestUrl, {
+      cache: options.forceRefresh ? 'no-store' : 'default',
       headers: {
-        'Content-Type': 'application/json'
+        Accept: 'application/json'
       }
     });
 
@@ -169,17 +231,25 @@ export const api = {
     }
 
     const data = await response.json();
-    return mapHalfStaffResponse(data, url, `state:${state}`);
+    const mapped = mapHalfStaffResponse(data, url, `state:${state}`);
+    writeMemoryCache(cacheKey, mapped);
+    return mapped;
   },
 
   /**
    * Get flag status history
    * @param {Object} params - Query parameters
+   * @param {{ forceRefresh?: boolean }} [options]
    * @returns {Promise<Object>}
    */
-  async getHistory(params = {}) {
+  async getHistory(params = {}, options = {}) {
     const queryString = new URLSearchParams(params).toString();
     const endpoint = `${API_CONFIG.ENDPOINTS.HISTORY}${queryString ? `?${queryString}` : ''}`;
-    return withRetry(() => makeRequest(endpoint));
+    return withRetry(() =>
+      makeRequest(endpoint, {
+        ...options,
+        ttl: API_CONFIG.CACHE_TTL.HISTORY
+      })
+    );
   }
 };

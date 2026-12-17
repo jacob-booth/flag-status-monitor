@@ -9,7 +9,10 @@ const escapeHTML = (value = '') =>
   );
 
 export class HistoryView {
-  constructor() {
+  /**
+   * @param {{ getCachedHistory?: () => Object|null }} [options]
+   */
+  constructor(options = {}) {
     this.isVisible = false;
     this.allHistory = [];
     this.currentPage = 1;
@@ -17,6 +20,7 @@ export class HistoryView {
     this.activeFilter = 'all';
     this.previousFocus = null;
     this.previousBodyOverflow = '';
+    this.getCachedHistory = options.getCachedHistory || (() => null);
     this.createHistoryModal();
     this.setupEventListeners();
   }
@@ -177,15 +181,7 @@ export class HistoryView {
 
   async loadHistory() {
     const timeline = this.modal.querySelector('[data-timeline]');
-    timeline.innerHTML = `
-      <div class="history-loading">
-        <div class="loading-spinner" aria-hidden="true"></div>
-        <p>Loading verified history…</p>
-      </div>
-    `;
-
-    try {
-      const response = await api.getHistory();
+    const applyResponse = (response) => {
       this.allHistory = normalizeHistory(response.history);
       const oldest = this.allHistory.at(-1);
       this.modal.querySelector('[data-history-coverage]').textContent = oldest
@@ -194,6 +190,28 @@ export class HistoryView {
       this.currentPage = 1;
       this.updateStats();
       this.renderPage();
+    };
+
+    const cached = this.getCachedHistory?.();
+    if (cached?.history) {
+      applyResponse(cached);
+      // Refresh in the background so the modal opens instantly when stats already warmed the cache.
+      void api
+        .getHistory()
+        .then(applyResponse)
+        .catch((error) => console.warn('Background history refresh failed:', error));
+      return;
+    }
+
+    timeline.innerHTML = `
+      <div class="history-loading">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <p>Loading verified history…</p>
+      </div>
+    `;
+
+    try {
+      applyResponse(await api.getHistory());
     } catch (error) {
       console.error('Failed to load verified history:', error);
       this.showError('The verified history dataset could not be loaded.');

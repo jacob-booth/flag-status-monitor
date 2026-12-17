@@ -7,10 +7,10 @@
  *   is cached the first time it is requested ("cache as you go").
  */
 
-const VERSION = 'v6';
+const VERSION = 'v7';
 const STATIC_CACHE = `flag-status-static-${VERSION}`;
 const API_CACHE = `flag-status-api-${VERSION}`;
-const API_CACHE_MAX_AGE = 60 * 60 * 1000; // 1 hour
+const API_CACHE_MAX_AGE = 20 * 60 * 1000; // Align with ~15-minute upstream checks
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
