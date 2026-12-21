@@ -33,7 +33,7 @@ function initializeApp() {
       );
     });
 
-    console.log('🇺🇸 Flag Status Monitor initialized successfully');
+    console.log('Flag Status Monitor initialized');
   } catch (error) {
     console.error('Failed to initialize Flag Status Monitor:', error);
 

@@ -46,6 +46,48 @@
   --accent-primary-rgb: 143, 180, 214;
 }
 
+/* Seasonal classes sit on the body and would otherwise replace these tokens. */
+body.season-christmas,
+body.season-new-year,
+body.season-winter {
+  --accent-primary: #1f4e79;
+  --accent-primary-rgb: 31, 78, 121;
+  --accent-secondary: #8a3a32;
+  --accent-gold: #8a6a2f;
+  --bg-primary: #f3f5f7;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #eef1f4;
+  --bg-glass: rgba(255, 255, 255, 0.94);
+  --bg-elevated: #ffffff;
+  --text-primary: #1b2430;
+  --text-secondary: #4b5968;
+  --text-muted: #6b7785;
+  --border-color: #d7dee6;
+  --border-strong: #b7c2ce;
+  --primary-color: #1f4e79;
+  --gradient-primary: linear-gradient(180deg, #1f4e79 0%, #173a5c 100%);
+  --gradient-hero: none;
+}
+
+.dark-theme.season-christmas,
+.dark-theme.season-new-year,
+.dark-theme.season-winter {
+  --accent-primary: #8fb4d6;
+  --accent-primary-rgb: 143, 180, 214;
+  --bg-primary: #12171d;
+  --bg-secondary: #1a2129;
+  --bg-tertiary: #222b35;
+  --bg-glass: rgba(18, 23, 29, 0.94);
+  --bg-elevated: #1a2129;
+  --text-primary: #eef3f7;
+  --text-secondary: #c3ced8;
+  --text-muted: #93a0ad;
+  --border-color: #31404d;
+  --border-strong: #4a5c6c;
+  --primary-color: #8fb4d6;
+  --gradient-hero: none;
+}
+
 body,
 body.season-christmas,
 body.season-new-year,
@@ -76,9 +118,11 @@ body::after,
   display: block;
 }
 
-.header {
+.header,
+.season-christmas .header {
   background: var(--bg-glass);
   border-bottom: 1px solid var(--border-color);
+  box-shadow: none;
   backdrop-filter: blur(10px);
 }
 
@@ -156,6 +200,8 @@ body.season-winter .hero {
   border-radius: 12px;
   box-shadow: var(--shadow-sm);
   overflow: visible;
+  padding-top: 1.25rem;
+  border-color: var(--border-color);
 }
 
 .hero::before,
@@ -302,10 +348,10 @@ body.season-winter .hero {
 }
 
 .flag-display-container {
-  --flag-fly: 285px;
-  --flag-hoist: 150px;
-  --pole-width: 9px;
-  --pole-height: 280px;
+  --flag-fly: 323px;
+  --flag-hoist: 170px;
+  --pole-width: 8px;
+  --pole-height: 312px;
   min-height: 0;
 }
 
@@ -314,13 +360,19 @@ body.season-winter .hero {
 }
 
 .pole {
-  background: #6d5428;
+  background: linear-gradient(90deg, #5c4a2e, #8a7040 45%, #6a5534);
   border-radius: 2px;
   box-shadow: none;
 }
 
 .pole::before {
-  display: none;
+  display: block;
+  top: -7px;
+  left: -3px;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle at 35% 30%, #f0e2b8, #b0893e);
+  box-shadow: none;
 }
 
 .flag {
@@ -331,7 +383,27 @@ body.season-winter .hero {
 }
 
 .flag.half-staff {
-  top: 118px;
+  top: 71px;
+}
+
+.status-card__context {
+  padding: 0.8rem 0.95rem;
+  border-left-width: 3px;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+}
+
+.history-modal__close,
+.modal__header .btn--icon {
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.history-modal__close:hover,
+.modal__header .btn--icon:hover {
+  transform: none;
+  background: var(--bg-tertiary);
 }
 
 .flag-shadow {
@@ -342,7 +414,8 @@ body.season-winter .hero {
   gap: 1rem;
 }
 
-.status-card {
+.status-card,
+.season-christmas .status-card {
   background: var(--bg-secondary);
   border: 1px solid var(--border-color);
   border-radius: 12px;
@@ -418,13 +491,13 @@ body.season-winter .hero {
   }
 
   .flag-display-container {
-    --flag-fly: 247px;
-    --flag-hoist: 130px;
-    --pole-height: 240px;
+    --flag-fly: 266px;
+    --flag-hoist: 140px;
+    --pole-height: 250px;
   }
 
   .flag.half-staff {
-    top: 100px;
+    top: 55px;
   }
 
   .btn--icon .btn__label {

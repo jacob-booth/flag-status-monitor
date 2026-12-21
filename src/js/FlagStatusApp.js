@@ -295,7 +295,7 @@ export class FlagStatusApp {
 
     this.elements.statusText.textContent = statusText;
     this.elements.statusText.classList.remove('skeleton');
-    this.elements.reason.textContent = status.reason || '';
+    this.elements.reason.textContent = this.displayReason(status);
     this.elements.reason.classList.remove('skeleton');
     this.elements.lastUpdated.textContent = this.formatDate(status.last_updated);
     this.elements.lastUpdated.setAttribute('datetime', status.last_updated || '');
@@ -386,7 +386,11 @@ export class FlagStatusApp {
     const ageMs = Date.now() - checkedAt.getTime();
     const valid = !Number.isNaN(ageMs);
     const freshness =
-      !valid || ageMs > 8 * 60 * 60 * 1000 ? 'stale' : ageMs > 90 * 60 * 1000 ? 'delayed' : 'fresh';
+      !valid || ageMs > 8 * 60 * 60 * 1000
+        ? 'stale'
+        : ageMs > 6 * 60 * 60 * 1000
+          ? 'delayed'
+          : 'fresh';
     const label = valid ? this.formatRelativeAge(checkedAt) : 'Verification time unavailable';
 
     if (this.elements.verificationAge) {
@@ -398,11 +402,22 @@ export class FlagStatusApp {
     if (this.elements.healthPillText) {
       this.elements.healthPillText.textContent =
         freshness === 'fresh'
-          ? 'Verified'
+          ? 'Checked'
           : freshness === 'delayed'
             ? 'Check delayed'
             : 'Data stale';
     }
+  }
+
+  displayReason(status) {
+    if (
+      status.scope !== 'state' &&
+      status.status === 'full-staff' &&
+      status.verification === 'negative-provider-signal'
+    ) {
+      return 'No active federal half-staff order';
+    }
+    return status.reason || '';
   }
 
   formatRelativeAge(date) {
@@ -490,7 +505,7 @@ export class FlagStatusApp {
 
   updatePageTitle(status) {
     const statusText = status.status === 'half-staff' ? 'Half-Staff' : 'Full-Staff';
-    document.title = `🇺🇸 ${statusText} | U.S. Flag Status Monitor`;
+    document.title = `${statusText} | U.S. Flag Status Monitor`;
   }
 
   updateEnhancedStatusDisplay(status) {
@@ -593,7 +608,9 @@ export class FlagStatusApp {
       }
       if (this.elements.statStreak) {
         this.elements.statStreak.textContent =
-          stats.currentRunDays === 0 ? 'Today' : `${stats.currentRunDays}d`;
+          stats.currentRunDays === 0
+            ? 'Today'
+            : `${stats.currentRunDays} day${stats.currentRunDays === 1 ? '' : 's'}`;
       }
     } catch (error) {
       console.warn('Unable to load verified history stats:', error);

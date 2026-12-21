@@ -42,7 +42,7 @@ Each run:
 5. Writes `public/api/status.json` and updates history only from verified records.
 6. Commits when the published data changed, then deploys that revision to GitHub Pages.
 
-A half-staff order is kept only while it has a future expiration. If sources fail, the checker keeps the last successful payload instead of inventing a new status. The page marks a check as delayed after 90 minutes and stale after 8 hours.
+A half-staff order is kept only while it has a future expiration. If sources fail, the checker keeps the last successful payload instead of inventing a new status. Unchanged checks publish an hourly heartbeat. The page marks that heartbeat as delayed after 6 hours and stale after 8 hours.
 
 GitHub’s scheduler is best-effort, so a run can start later than the cron time. The timestamp on the page is the check that actually completed.
 
