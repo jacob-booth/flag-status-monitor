@@ -36,7 +36,7 @@ export class Modal {
             ${title}
           </h2>
           <button type="button" class="btn btn--icon btn--ghost" data-dismiss="true" aria-label="Close dialog">
-            <span aria-hidden="true">✕</span>
+            <span aria-hidden="true">×</span>
           </button>
         </div>
         <div class="modal__body">${bodyHTML}</div>

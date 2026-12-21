@@ -1,190 +1,111 @@
-# 🇺🇸 Flag Status Monitor
+# Flag Status Monitor
 
-**A real-time, installable PWA that tracks whether the U.S. flag is at full-staff or half-staff** — with live history, federal-holiday context, offline support, and zero backend infrastructure to run.
+Flag Status Monitor shows whether the United States flag is flying at full-staff or half-staff, the reason for that position, and the sources used to decide it.
 
-<div align="center">
+**Live site:** [jacob-booth.github.io/flag-status-monitor](https://jacob-booth.github.io/flag-status-monitor/)
+
+![Flag Status Monitor showing the current staff position, source, and flag](public/assets/demo.gif)
 
 [![CI](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/ci.yml)
 [![Deploy](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/deploy.yml/badge.svg)](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/deploy.yml)
 [![Production Health](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/status-health.yml/badge.svg)](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/status-health.yml)
 [![Flag Status](https://img.shields.io/endpoint?url=https://jacob-booth.github.io/flag-status-monitor/badge.json)](https://jacob-booth.github.io/flag-status-monitor/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)](package.json)
 
-[**Live Demo**](https://jacob-booth.github.io/flag-status-monitor/) · [Report a Bug](https://github.com/jacob-booth/flag-status-monitor/issues) · [Request a Feature](https://github.com/jacob-booth/flag-status-monitor/issues)
+## What it does
 
-</div>
+The U.S. flag is lowered to half-staff for specific occasions, often by presidential proclamation and sometimes with little public notice. This site answers the practical question first: is the flag at half-staff right now?
 
-![Flag Status Monitor demo](public/assets/demo.gif)
+It then shows:
 
----
+- the stated reason and the primary source
+- when that status began, and when an active order ends
+- how recently the sources were checked
+- each source’s result, including sources that did not respond
+- a sourced history of federal orders
+- Flag Code guidance for display and handling
 
-## Overview
+The same page can switch from the federal status to a state selection. State results come from HalfStaff.org and are labeled as a provider signal, not as a federal verification.
 
-The U.S. flag is flown at half-staff on specific, often unannounced occasions — to mark a presidential proclamation, a national tragedy, or a memorial observance. **Flag Status Monitor** answers "is it at half-staff right now?" at a glance, then goes further: it explains _why_, surfaces the relevant section of the U.S. Flag Code, tracks history over time, and works offline once installed.
+The site is an installable progressive web app. After the first visit it can be added to a home screen and can reopen from cache when the network is unavailable. It is not affiliated with any government agency.
 
-It's built as a fully static site — no server to provision, no database to manage — yet behaves like a real product: multi-source verification, visible data freshness, automatic deployments, status-change notifications while the app is open, keyboard shortcuts, and an accessible UI in both light and dark mode.
+## How the status is kept current
 
-## Data sources
+The repository has been public since **January 31, 2025**. A scheduled GitHub Actions checker has been publishing status updates since **January 31, 2026**. Since **July 12, 2026**, that checker is scheduled every 15 minutes.
 
-Status is assembled by `src/api/check_status.py` on a GitHub Actions schedule, then written to static JSON under `public/api/` so the PWA can stay serverless.
+Each run:
 
-1. **HalfStaff.org** — primary feed for current staff position and proclamation context.
-2. **usa.gov / Flag Code references** — fallback and etiquette text when the primary feed is unavailable or incomplete.
-3. **Federal holiday calendar** — used only for nearby-holiday context, not as the source of truth for half-staff orders.
+1. Reads reviewed, time-bounded orders.
+2. Checks the verified schedule and recent White House proclamations.
+3. Looks for a strict nationwide breaking-order report.
+4. Reads HalfStaff.org.
+5. Writes `public/api/status.json` and updates history only from verified records.
+6. Commits when the published data changed, then deploys that revision to GitHub Pages.
 
-When a source fails, the checker records the last successful payload rather than inventing a new status. The live badge and in-app timestamp both reflect that last successful run.
+A half-staff order is kept only while it has a future expiration. If sources fail, the checker keeps the last successful payload instead of inventing a new status. Unchanged checks publish an hourly heartbeat. The page marks that heartbeat as delayed after 6 hours and stale after 8 hours.
 
-## ✨ Features
+GitHub’s scheduler is best-effort, so a run can start later than the cron time. The timestamp on the page is the check that actually completed.
 
-|                                  |                                                                                                                                                |
-| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🛡️ **Cross-checked status**      | Resolves reviewed orders, White House actions, breaking reports, and HalfStaff.org with visible confidence and per-source results.             |
-| ⚡ **Autonomous publishing**     | Checks every 15 minutes, commits verified transitions, and deploys changed status data directly to GitHub Pages.                               |
-| 🟢 **Freshness at a glance**     | Shows when sources were last checked and clearly changes from Verified → Check delayed → Data stale.                                           |
-| 🧭 **Federal & state scope**     | Switch between the federal flag status and all 50 states + D.C.                                                                                |
-| 📊 **Verified history & stats**  | A sourced, filterable timeline backfilled to December 2024, with overlap-safe ordered-day and current-run calculations.                        |
-| 🔔 **Status-change alerts**      | In-app toasts and, with permission, browser notifications while the monitor is open.                                                           |
-| ⚙️ **Real settings panel**       | Theme, auto-refresh, and notification preferences — plus a one-click way to clear local data.                                                  |
-| 📖 **Flag etiquette**            | The official U.S. Flag Code guidance, one tap away.                                                                                            |
-| 📱 **Installable PWA**           | Add-to-home-screen support with offline caching via a service worker — no stale "Lighthouse score" promises, just a real `sw.js` you can read. |
-| ♿ **Accessible by default**     | Semantic landmarks, skip link, live regions, full keyboard support, and `prefers-reduced-motion` / `prefers-contrast` handling.                |
-| 🌓 **Light / dark / auto theme** | Respects system preference, with a one-click override.                                                                                         |
+A separate health workflow compares the live `status.json` and history count with `main`, and fails if the repository copy is more than 8 hours old.
 
-## 🖥️ Tech Stack
+## How a status is decided
 
-- **Vanilla JavaScript (ES2022 modules)** — no framework overhead for an app this size; component classes (`FlagDisplay`, `NotificationCenter`, `HistoryView`, `SettingsModal`, `Modal`) keep things organized without one.
-- **Vite** — dev server + production bundling, with `base: './'` so the build is portable across GitHub Pages, custom domains, or a plain file preview.
-- **Modern CSS** — custom properties, CSS Grid, `color-mix()`, and a single design-token source of truth (`src/css/styles.css`).
-- **Service Worker** — runtime (not precache-list) caching, so it never goes stale against hashed build output.
-- **Python** — a multi-source resolver (`src/api/check_status.py`) that prioritizes reviewed and official orders, handles source outages safely, and writes auditable static JSON.
-- **Vitest + unittest** — frontend utility coverage plus resolver, expiry, outage, history-integrity, and transition tests.
-- **GitHub Actions** — CI on every PR, scheduled status resolution, direct Pages deployment after data changes, and end-to-end production health checks.
+Sources are not treated as equal.
 
-## 🚀 Quick Start
+| Priority | Source                                         | Role                                                                               |
+| -------- | ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 1        | Reviewed orders in `src/api/known_orders.json` | Time-bounded orders accepted after review                                          |
+| 2        | Verified schedule                              | Official observances already on the calendar                                       |
+| 3        | White House proclamations                      | Recent presidential actions                                                        |
+| 4        | Breaking reports                               | Used only when the report is nationwide and explicit                               |
+| 5        | HalfStaff.org                                  | Provider signal; a “none” response is not treated as proof of full-staff by itself |
+
+Full-staff requires a negative provider signal after the higher-priority checks are clear. Overlapping orders are counted once per calendar day in the history totals.
+
+History on the site is the published record in `public/api/history.json`, backfilled to December 2024. The browser does not invent history entries from refreshes.
+
+## Running it
+
+The published site is static. Local frontend work does not need a backend.
 
 ```bash
 git clone https://github.com/jacob-booth/flag-status-monitor.git
 cd flag-status-monitor
 npm install
-npm run dev      # http://localhost:3000
+npm run dev
 ```
 
-That's it — `public/api/*.json` is served directly by Vite's dev server, so there's no backend to start for normal frontend work.
-
-### Other useful commands
+The dev server is at `http://localhost:3000` and serves `public/api/*.json` directly.
 
 ```bash
-npm run build          # production build to dist/
-npm run preview        # preview the production build locally
-npm test                # run the Vitest suite once
-npm run test:watch      # run tests in watch mode
-npm run lint            # ESLint
-npm run format          # Prettier --write
-npm run icons           # regenerate public/assets/icon-*.svg
-npm run serve:mock      # optional: a dynamic Python mock API (see below)
+npm run build
+npm run preview
+npm test
+npm run lint
+npm run format
+python3 -m unittest discover -s tests -v
 ```
 
-### Optional: dynamic mock API
+`server.py` is an optional local mock API. It is not used by the published site.
 
-`server.py` is a small stdlib-only HTTP server that simulates a _dynamic_ backend (randomized status, manual overrides, pagination) — useful if you're prototyping backend behavior rather than just the frontend:
+## Implementation
 
-```bash
-python3 server.py        # http://localhost:8000
-```
+- **Frontend:** JavaScript modules, no UI framework. Vite builds a static bundle with a relative base path so the same output works on GitHub Pages.
+- **Status resolver:** Python. It writes auditable JSON rather than serving requests at runtime.
+- **Hosting:** GitHub Pages. There is no application server and no database.
+- **Offline:** `public/sw.js` caches responses as they are requested, so hashed build files do not depend on a precache list.
+- **Tests:** Vitest for date, history, storage, flag geometry, and seasonal windows. `unittest` covers order parsing, expiry, source outages, and history integrity.
+- **CI:** lint, format, unit tests, and a production build on every pull request.
 
-It is **not** required for `npm run dev`.
+The flag on the page follows Executive Order 10834 proportions: 13 stripes and 50 stars in the official 6-and-5 row pattern.
 
-## 📁 Project Structure
+## Limits
 
-```
-flag-status-monitor/
-├── index.html                  # App shell / entry point
-├── vite.config.js              # Build + dev server config (relative base, jsdom test env)
-├── eslint.config.js            # Flat ESLint config
-├── src/
-│   ├── css/
-│   │   ├── styles.css          # Design tokens, layout, hero, status card
-│   │   └── components/         # modal.css, history.css, notifications.css
-│   ├── js/
-│   │   ├── main.js             # App bootstrap + global error handling
-│   │   ├── FlagStatusApp.js    # Orchestrates state, components, and events
-│   │   ├── components/         # FlagDisplay, HistoryView, NotificationCenter,
-│   │   │                       #   SettingsModal, EtiquetteModal, Modal (shared base)
-│   │   ├── config/constants.js # API config, themes, state list, storage keys
-│   │   └── utils/               # api.js, storage.js, flagInfo.js (+ __tests__/)
-│   └── api/
-│       ├── check_status.py     # Multi-source resolver (writes to public/api)
-│       ├── known_orders.json   # Reviewed time-bounded order registry
-│       └── verified_history.json # Official historical backfill
-├── public/                      # Copied verbatim into dist/ by Vite
-│   ├── api/status.json          # Canonical current status (single source of truth)
-│   ├── api/history.json         # Canonical status history
-│   ├── badge.json                # Shields.io endpoint badge data
-│   ├── manifest.json, sw.js     # PWA manifest + service worker
-│   └── assets/                  # Icons, favicons, demo media
-├── server.py                     # Optional dynamic mock API for backend prototyping
-├── generate-icons.mjs            # Regenerates the SVG icon set
-├── adr/                          # Architecture Decision Records
-└── .github/workflows/            # CI, deploy, updater, and production health checks
-```
+- This is an independent monitor, not an official notice. The linked source is the authority.
+- Browser notifications work while the page is open. There is no background Web Push yet.
+- State views depend on HalfStaff.org and are not independently verified here.
+- Scheduled checks depend on GitHub Actions availability.
 
-There is intentionally **no `docs/` folder** committed to the repo — the previous version hand-maintained a duplicate copy of the entire app there for GitHub Pages, which drifted out of sync with `src/` over time. The build output (`dist/`) is now generated fresh by CI and deployed directly; see [`deploy.yml`](.github/workflows/deploy.yml).
+## License
 
-## 🔄 How the data flows
-
-1. **`update-flag-status.yml`** is scheduled every 15 minutes and can also run on demand.
-2. The resolver checks reviewed active orders, the verified schedule, recent White House proclamations, strict nationwide breaking-order headlines, and HalfStaff.org.
-3. Positive orders are priority-resolved; full-staff requires a negative provider signal; time-bounded active orders survive temporary source outages without being retained past expiration.
-4. The workflow writes `status.json`, merges reviewed records into `history.json`, updates the badge, commits only changed data, then builds and deploys that exact revision to GitHub Pages.
-5. **`status-health.yml`** checks that repository data is fresh and that the live status signature and history count match `main`.
-6. The browser fetches JSON with cache busting and `no-store`, then refreshes every five minutes—or every minute around an active or imminent order.
-
-## Reliability model
-
-- **Evidence is visible:** the dashboard exposes confidence, primary source, order window, check age, and every monitored source result.
-- **No indefinite emergencies:** retained half-staff data must have a future expiration.
-- **No fabricated history:** refreshes never create records; a reviewed registry replaces weaker duplicates captured during breaking events.
-- **No double-counting:** overlapping national orders count each affected calendar day once.
-- **No silent deployment drift:** the updater deploys its own changed data, and a separate health workflow compares production with `main`.
-- **Honest degradation:** source failures are surfaced as unavailable, while stale data is visibly labeled in the UI.
-
-## ⌨️ Keyboard Shortcuts
-
-| Shortcut       | Action                            |
-| -------------- | --------------------------------- |
-| `Ctrl/Cmd + R` | Refresh flag status               |
-| `Ctrl/Cmd + T` | Cycle theme (light → dark → auto) |
-| `Ctrl/Cmd + N` | Toggle notifications              |
-| `Esc`          | Close any open modal              |
-
-## ♿ Accessibility
-
-- Semantic landmarks (`header`, `main`, `footer`) with a visible-on-focus skip link.
-- Live regions (`aria-live`) for status, connection state, and toasts.
-- Full keyboard operability for the flag display, modals, and history filters.
-- Respects `prefers-reduced-motion` (disables flag-wave and transition animations) and `prefers-contrast: high`.
-- Color choices target WCAG AA contrast in both themes.
-
-## 🗺️ Roadmap
-
-- [ ] Web Push (true background notifications, not just foreground toasts)
-- [ ] CSV export from the History view
-- [ ] Per-state historical accuracy (currently state scope proxies through HalfStaff.org's widget directly)
-- [ ] i18n for Spanish-language users
-- [ ] Lighthouse CI in the `ci.yml` workflow with tracked budgets
-
-Contributions toward any of the above are very welcome — see below.
-
-## 🤝 Contributing
-
-1. Fork the repo and create a branch: `git checkout -b feature/your-idea`
-2. `npm install && npm run dev`
-3. Make your change, then run `npm run lint && npm test && npm run build` before opening a PR
-4. Open a pull request describing what changed and why
-
-Please keep PRs focused — small, reviewable changes are much easier to merge quickly.
-
-## 📄 License
-
-[MIT](LICENSE) © Jacob Booth. Flag status data is sourced from public government information and is not officially affiliated with any government agency.
+[MIT](LICENSE) © Jacob Booth. Status data comes from public sources.

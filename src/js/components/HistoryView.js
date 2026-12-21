@@ -36,13 +36,10 @@ export class HistoryView {
         <div class="history-modal__header">
           <div>
             <p class="history-modal__eyebrow">Verified federal records only</p>
-            <h2 id="history-title" class="history-modal__title">
-              <span aria-hidden="true">📊</span>
-              Flag Status History
-            </h2>
+            <h2 id="history-title" class="history-modal__title">Flag Status History</h2>
           </div>
           <button class="history-modal__close btn btn--icon btn--ghost" aria-label="Close history">
-            <span aria-hidden="true">✕</span>
+            <span aria-hidden="true">×</span>
           </button>
         </div>
 
@@ -250,7 +247,6 @@ export class HistoryView {
     if (!entries.length) {
       container.innerHTML = `
         <div class="history-empty">
-          <span class="history-empty__icon" aria-hidden="true">📭</span>
           <h3 class="history-empty__title">No matching verified records</h3>
           <p class="history-empty__text">Try another filter.</p>
         </div>
@@ -268,7 +264,6 @@ export class HistoryView {
         const endMarkup =
           entry.end_label || entry.ends
             ? `<div class="timeline-item__duration">
-              <span aria-hidden="true">🕒</span>
               ${escapeHTML(entry.end_label || `Through ${this.formatDate(entry.ends, false)}`)}
             </div>`
             : '';
@@ -276,7 +271,7 @@ export class HistoryView {
         return `
           <article class="timeline-item timeline-item--${entry.status}">
             <div class="timeline-item__marker">
-              <span class="timeline-item__icon" aria-hidden="true">${halfStaff ? '⬇️' : '⬆️'}</span>
+              <span class="timeline-item__icon" aria-hidden="true"></span>
             </div>
             <div class="timeline-item__content">
               <div class="timeline-item__header">

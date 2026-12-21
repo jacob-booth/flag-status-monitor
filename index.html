@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>🇺🇸 U.S. Flag Status Monitor — Live Half-Staff Tracker</title>
+    <title>U.S. Flag Status Monitor — Live Half-Staff Tracker</title>
 
     <!-- SEO and Social Media -->
     <meta
       name="description"
-      content="A real-time, installable PWA that tracks whether the U.S. flag is at full-staff or half-staff, with live history, federal holiday context, and offline support."
+      content="Shows whether the U.S. flag is at full-staff or half-staff, with the reason, sources, verified history, and offline support."
     />
     <meta
       name="keywords"
@@ -22,7 +22,7 @@
     <meta property="og:title" content="U.S. Flag Status Monitor" />
     <meta
       property="og:description"
-      content="Real-time monitoring of the U.S. flag's staff position, with history and federal holiday context."
+      content="Whether the U.S. flag is at full-staff or half-staff, with the reason, sources, and history."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jacob-booth.github.io/flag-status-monitor/" />
@@ -34,14 +34,17 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="U.S. Flag Status Monitor" />
-    <meta name="twitter:description" content="Real-time monitoring of U.S. flag status" />
+    <meta
+      name="twitter:description"
+      content="Whether the U.S. flag is at full-staff or half-staff, with sources and history."
+    />
     <meta
       name="twitter:image"
       content="https://jacob-booth.github.io/flag-status-monitor/assets/og-image.png"
     />
 
     <!-- PWA -->
-    <meta name="theme-color" content="#3C3B6E" />
+    <meta name="theme-color" content="#f3f5f7" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Flag Monitor" />
@@ -55,11 +58,19 @@
     <link rel="mask-icon" href="assets/favicon.svg" color="#3C3B6E" />
     <link rel="manifest" href="manifest.json" />
 
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+
     <!-- Warm the status payload while CSS/JS parse for a faster first paint. -->
     <link rel="preload" href="api/status.json" as="fetch" crossorigin="anonymous" />
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="src/css/styles.css" />
+    <link rel="stylesheet" href="src/css/app.css" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -67,7 +78,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "U.S. Flag Status Monitor",
-        "description": "Real-time monitoring of U.S. flag status",
+        "description": "Shows whether the U.S. flag is at full-staff or half-staff, with sources and history.",
         "url": "https://jacob-booth.github.io/flag-status-monitor/",
         "applicationCategory": "GovernmentApplication",
         "operatingSystem": "Any",
@@ -87,8 +98,8 @@
     <header class="header" role="banner">
       <div class="header__container">
         <h1 class="header__title">
-          <span class="header__flag-emoji" aria-hidden="true">🇺🇸</span>
-          Flag Monitor
+          <span class="header__mark" aria-hidden="true"></span>
+          <span class="header__wordmark">Flag Status Monitor</span>
         </h1>
 
         <!-- Control buttons -->
@@ -99,7 +110,24 @@
             aria-label="Refresh flag status"
             title="Refresh status (Ctrl+R)"
           >
-            <span aria-hidden="true">🔄</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M20 12a8 8 0 1 1-2.2-5.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+              <path
+                d="M20 4.8V9h-4.2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="btn__label">Refresh</span>
           </button>
 
           <button
@@ -108,7 +136,28 @@
             aria-label="Toggle notifications"
             title="Toggle notifications (Ctrl+N)"
           >
-            <span aria-hidden="true">🔕</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M6.2 16.4h11.6l-1.1-1.7V10a4.7 4.7 0 0 0-7.7-3.6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M10 16.6a2 2 0 0 0 4 0"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="M4.5 4.5 19.5 19.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
           </button>
 
           <button
@@ -117,7 +166,25 @@
             aria-label="Toggle theme"
             title="Toggle theme (Ctrl+T)"
           >
-            <span aria-hidden="true">🖥️</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect
+                x="4"
+                y="5.5"
+                width="16"
+                height="11"
+                rx="1.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="M9 19.2h6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
           </button>
 
           <button
@@ -126,7 +193,16 @@
             aria-label="View history"
             title="View flag status history"
           >
-            <span aria-hidden="true">📊</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path
+                d="M5 18.5V10M10 18.5V6.5M15 18.5v-5M20 18.5V8.2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span class="btn__label">History</span>
           </button>
 
           <button
@@ -135,7 +211,23 @@
             aria-label="Open settings"
             title="Open settings"
           >
-            <span aria-hidden="true">⚙️</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <circle
+                cx="12"
+                cy="12"
+                r="2.3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="M12 4.2v1.7M12 18.1v1.7M4.2 12h1.7M18.1 12h1.7M6.4 6.4l1.2 1.2M16.4 16.4l1.2 1.2M17.6 6.4l-1.2 1.2M7.6 16.4l-1.2 1.2"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
           </button>
         </div>
       </div>
@@ -152,39 +244,38 @@
               <span id="health-pill-text">Checking</span>
             </span>
             <span id="season-pill" class="season-pill" hidden>
-              <span aria-hidden="true">✦</span>
               <span id="season-pill-text"></span>
             </span>
             <div class="current-date">
-              <span aria-hidden="true">📅</span>
               <time id="current-date" datetime="">Loading date…</time>
             </div>
           </div>
 
-          <p class="eyebrow">U.S. Flag Status Monitor</p>
-          <h2 id="hero-title" class="hero__title gradient-text">
-            Currently <span id="status-text" class="skeleton">Loading…</span>
+          <p class="eyebrow">Current staff position</p>
+          <h2 id="hero-title" class="hero__title">
+            <span id="status-text" class="skeleton">Loading…</span>
           </h2>
           <p class="hero__subtitle" id="reason">
             Checking official sources for the current staff position…
           </p>
-
-          <aside id="tribute-banner" class="tribute-banner" aria-live="polite" hidden>
-            <span class="tribute-banner__sparkle" aria-hidden="true">✦</span>
-            <div>
-              <p class="tribute-banner__eyebrow">A national tribute</p>
-              <h3 class="tribute-banner__title">In memory of Dolly Parton</h3>
-              <p id="tribute-message" class="tribute-banner__message"></p>
-              <a
-                id="tribute-source"
-                class="tribute-banner__source"
-                href="https://truthsocial.com/@realDonaldTrump"
-                target="_blank"
-                rel="noopener noreferrer"
-                >View presidential announcement <span aria-hidden="true">↗</span></a
-              >
-            </div>
-          </aside>
+          <p class="hero__facts">
+            <span id="hero-checked">Checking sources…</span>
+            <a
+              id="hero-source"
+              href="https://halfstaff.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Source</a
+            >
+          </p>
+          <div class="hero__scope">
+            <label for="state-select">Show status for</label>
+            <select
+              id="state-select"
+              class="state-select"
+              aria-label="Select flag status scope"
+            ></select>
+          </div>
 
           <div class="hero__stats" role="list" aria-label="At a glance">
             <div class="stat-chip" role="listitem">
@@ -203,7 +294,6 @@
 
           <!-- Historical note -->
           <div id="historical-note" class="historical-note" style="display: none">
-            <span class="historical-note__icon" aria-hidden="true">📚</span>
             <span class="historical-note__text"></span>
           </div>
         </div>
@@ -219,19 +309,7 @@
       <!-- Status information -->
       <section class="status-section" aria-labelledby="status-heading">
         <div class="status-card">
-          <h2 id="status-heading" class="status-card__title">
-            <span class="status-card__flag-icon" aria-hidden="true">🇺🇸</span>
-            Detailed Status
-          </h2>
-
-          <div class="status-card__state">
-            <label class="status-card__label" for="state-select">Scope</label>
-            <select
-              id="state-select"
-              class="state-select"
-              aria-label="Select flag status scope"
-            ></select>
-          </div>
+          <h2 id="status-heading" class="status-card__title">What this means</h2>
 
           <!-- Enhanced context information -->
           <div id="status-context" class="status-card__context" aria-live="polite">
@@ -241,7 +319,6 @@
           <!-- Today's observance -->
           <div id="todays-observance" class="status-card__observance" style="display: none">
             <div class="observance-badge">
-              <span class="observance-badge__icon" aria-hidden="true">📅</span>
               <span class="observance-badge__text"></span>
             </div>
           </div>
@@ -261,10 +338,7 @@
           <!-- Flag Code reference -->
           <div id="flag-code-ref" class="status-card__flag-code" style="display: none">
             <details class="flag-code-details">
-              <summary class="flag-code-summary">
-                <span aria-hidden="true">📜</span>
-                U.S. Flag Code Reference
-              </summary>
+              <summary class="flag-code-summary">U.S. Flag Code Reference</summary>
               <div class="flag-code-content">
                 <div class="flag-code-section"></div>
                 <div class="flag-code-text"></div>
@@ -280,10 +354,7 @@
         </div>
 
         <div class="status-card">
-          <h2 class="status-card__title">
-            <span aria-hidden="true">🛡️</span>
-            Verification Center
-          </h2>
+          <h2 class="status-card__title">Verification Center</h2>
 
           <div id="verification-panel" class="verification-panel">
             <div class="verification-panel__icon" aria-hidden="true">✓</div>
@@ -347,25 +418,13 @@
       <section class="actions-section" aria-labelledby="actions-heading">
         <h2 id="actions-heading" class="sr-only">Quick Actions</h2>
         <div class="quick-actions">
-          <button id="quick-refresh" class="btn btn--primary">
-            <span aria-hidden="true">🔄</span>
-            Refresh Now
-          </button>
+          <button id="quick-refresh" class="btn btn--primary">Refresh now</button>
 
-          <button id="quick-history" class="btn btn--secondary">
-            <span aria-hidden="true">📊</span>
-            View History
-          </button>
+          <button id="quick-history" class="btn btn--secondary">View history</button>
 
-          <button id="quick-notifications" class="btn btn--secondary">
-            <span aria-hidden="true">🔔</span>
-            Notifications
-          </button>
+          <button id="quick-notifications" class="btn btn--secondary">Notifications</button>
 
-          <button id="quick-etiquette" class="btn btn--secondary">
-            <span aria-hidden="true">📖</span>
-            Flag Etiquette
-          </button>
+          <button id="quick-etiquette" class="btn btn--secondary">Flag etiquette</button>
         </div>
       </section>
     </main>
@@ -376,7 +435,8 @@
         <div class="footer__content">
           <p class="footer__text">
             Federal status is cross-checked against reviewed orders, White House actions, breaking
-            reports, and HalfStaff.org. Automated checks run every 15 minutes.
+            reports, and HalfStaff.org. Checks are scheduled every 15 minutes. The time above is the
+            last completed check.
           </p>
 
           <div class="footer__links">
@@ -386,7 +446,6 @@
               rel="noopener noreferrer"
               class="footer__link"
             >
-              <span aria-hidden="true">⭐</span>
               View on GitHub
             </a>
 
@@ -396,7 +455,6 @@
               rel="noopener noreferrer"
               class="footer__link"
             >
-              <span aria-hidden="true">📚</span>
               Documentation
             </a>
 
@@ -406,8 +464,7 @@
               rel="noopener noreferrer"
               class="footer__link"
             >
-              <span aria-hidden="true">🐛</span>
-              Report an Issue
+              Report an issue
             </a>
           </div>
         </div>
@@ -416,7 +473,8 @@
         <div class="footer__meta">
           <span class="footer__version">v3.0.0</span>
           <span class="footer__separator">•</span>
-          <span class="footer__build">Built with ❤️ for 🇺🇸</span>
+          <span class="footer__build">A public watch on the flag</span>
+          <span id="footer-season" class="footer__season" hidden></span>
         </div>
       </div>
     </footer>
@@ -448,13 +506,10 @@
       <div class="install-prompt__content">
         <h3 id="install-prompt-title" class="install-prompt__title">Install Flag Monitor</h3>
         <p class="install-prompt__text">
-          Get instant notifications and offline access by installing this app.
+          Add the monitor to your home screen for quicker access and offline reopening.
         </p>
         <div class="install-prompt__actions">
-          <button id="install-btn" class="btn btn--primary">
-            <span aria-hidden="true">📱</span>
-            Install App
-          </button>
+          <button id="install-btn" class="btn btn--primary">Install app</button>
           <button id="install-dismiss" class="btn btn--ghost">Maybe Later</button>
         </div>
       </div>

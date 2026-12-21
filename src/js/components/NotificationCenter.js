@@ -9,11 +9,11 @@
 import { appStorage } from '../utils/storage.js';
 
 const ICONS = {
-  success: '✅',
-  error: '❌',
-  warning: '⚠️',
-  info: 'ℹ️',
-  flag: '🇺🇸'
+  success: '●',
+  error: '●',
+  warning: '●',
+  info: '●',
+  flag: '●'
 };
 
 const DEFAULT_DURATIONS = {
@@ -193,7 +193,7 @@ export class NotificationCenter {
           <span class="notification__icon" aria-hidden="true">${ICONS[toast.type] || ICONS.info}</span>
           <h4 class="notification__title">${toast.title}</h4>
           <button class="notification__close btn btn--icon btn--ghost" aria-label="Dismiss notification">
-            <span aria-hidden="true">✕</span>
+            <span aria-hidden="true">×</span>
           </button>
         </div>
         ${toast.message ? `<p class="notification__message">${toast.message}</p>` : ''}

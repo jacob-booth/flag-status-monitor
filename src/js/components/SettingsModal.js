@@ -31,7 +31,7 @@ export class SettingsModal {
     this.modal = new Modal({
       id: 'settings-modal',
       title: 'Settings',
-      icon: '⚙️',
+      icon: '',
       bodyHTML: this.renderBody(),
       footerHTML: `
         <button type="button" class="btn btn--secondary" data-action="close">Done</button>

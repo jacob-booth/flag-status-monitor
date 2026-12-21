@@ -10,6 +10,7 @@ import { calculateHistoryStats, normalizeHistory } from './utils/history.js';
 import { FlagDisplay } from './components/FlagDisplay.js';
 import { NotificationCenter } from './components/NotificationCenter.js';
 import { applySeasonalTheme, getSeasonalThemeLabel } from './utils/seasonalTheme.js';
+import { ICONS } from './utils/icons.js';
 import {
   getDetailedFlagInfo,
   getNearestFederalHoliday,
@@ -87,7 +88,14 @@ export class FlagStatusApp {
     const label = getSeasonalThemeLabel(this.seasonalTheme);
     if (this.elements.seasonPill && this.elements.seasonPillText) {
       this.elements.seasonPill.hidden = !label;
-      this.elements.seasonPillText.textContent = label ? `${label} theme` : '';
+      this.elements.seasonPillText.textContent = label || '';
+    }
+
+    const footerSeason = document.getElementById('footer-season');
+    if (footerSeason) {
+      const christmas = this.seasonalTheme === 'christmas';
+      footerSeason.hidden = !christmas;
+      footerSeason.textContent = christmas ? 'Christmas watch' : '';
     }
   }
 
@@ -99,6 +107,8 @@ export class FlagStatusApp {
       lastUpdated: document.getElementById('last-updated'),
       lastChecked: document.getElementById('last-checked'),
       source: document.getElementById('source'),
+      heroChecked: document.getElementById('hero-checked'),
+      heroSource: document.getElementById('hero-source'),
       loadingOverlay: document.getElementById('loading-overlay'),
       refreshBtn: document.getElementById('refresh-btn'),
       themeToggle: document.getElementById('theme-toggle'),
@@ -119,10 +129,8 @@ export class FlagStatusApp {
       orderWindow: document.getElementById('order-window'),
       sourceChecks: document.getElementById('source-checks'),
       sourceCheckCount: document.getElementById('source-check-count'),
-      tributeBanner: document.getElementById('tribute-banner'),
-      tributeMessage: document.getElementById('tribute-message'),
-      tributeSource: document.getElementById('tribute-source'),
       seasonPill: document.getElementById('season-pill'),
+      seasonPillIcon: document.getElementById('season-pill-icon'),
       seasonPillText: document.getElementById('season-pill-text')
     };
 
@@ -287,7 +295,7 @@ export class FlagStatusApp {
 
     this.elements.statusText.textContent = statusText;
     this.elements.statusText.classList.remove('skeleton');
-    this.elements.reason.textContent = status.reason || '';
+    this.elements.reason.textContent = this.displayReason(status);
     this.elements.reason.classList.remove('skeleton');
     this.elements.lastUpdated.textContent = this.formatDate(status.last_updated);
     this.elements.lastUpdated.setAttribute('datetime', status.last_updated || '');
@@ -303,6 +311,22 @@ export class FlagStatusApp {
     } else {
       this.elements.source.removeAttribute('href');
       this.elements.source.setAttribute('aria-disabled', 'true');
+    }
+    if (this.elements.heroChecked) {
+      const checkedAt = status.last_checked || status.last_updated;
+      this.elements.heroChecked.textContent = checkedAt
+        ? `Last checked ${this.formatDate(checkedAt)}`
+        : 'Check time unavailable';
+    }
+    if (this.elements.heroSource) {
+      this.elements.heroSource.textContent = status.source
+        ? `Source: ${status.source}`
+        : 'Source unavailable';
+      if (status.source_url) {
+        this.elements.heroSource.href = status.source_url;
+      } else {
+        this.elements.heroSource.removeAttribute('href');
+      }
     }
 
     this.elements.statusText.className = 'status-card__status';
@@ -362,7 +386,11 @@ export class FlagStatusApp {
     const ageMs = Date.now() - checkedAt.getTime();
     const valid = !Number.isNaN(ageMs);
     const freshness =
-      !valid || ageMs > 8 * 60 * 60 * 1000 ? 'stale' : ageMs > 90 * 60 * 1000 ? 'delayed' : 'fresh';
+      !valid || ageMs > 8 * 60 * 60 * 1000
+        ? 'stale'
+        : ageMs > 6 * 60 * 60 * 1000
+          ? 'delayed'
+          : 'fresh';
     const label = valid ? this.formatRelativeAge(checkedAt) : 'Verification time unavailable';
 
     if (this.elements.verificationAge) {
@@ -374,11 +402,22 @@ export class FlagStatusApp {
     if (this.elements.healthPillText) {
       this.elements.healthPillText.textContent =
         freshness === 'fresh'
-          ? 'Verified'
+          ? 'Checked'
           : freshness === 'delayed'
             ? 'Check delayed'
             : 'Data stale';
     }
+  }
+
+  displayReason(status) {
+    if (
+      status.scope !== 'state' &&
+      status.status === 'full-staff' &&
+      status.verification === 'negative-provider-signal'
+    ) {
+      return 'No active federal half-staff order';
+    }
+    return status.reason || '';
   }
 
   formatRelativeAge(date) {
@@ -446,35 +485,8 @@ export class FlagStatusApp {
     text.textContent = this.isOnline ? 'Connected' : 'Offline';
   }
 
-  updateTribute(status) {
-    const upcoming = status.upcoming_order;
-    const recent = status.recent_order;
-    const activeDollyOrder =
-      status.status === 'half-staff' && status.reason?.toLowerCase().includes('dolly parton');
-    const upcomingDollyOrder = upcoming?.reason?.toLowerCase().includes('dolly parton');
-    const recentDollyOrder = recent?.reason?.toLowerCase().includes('dolly parton');
-    const showTribute = activeDollyOrder || upcomingDollyOrder || recentDollyOrder;
-
-    document.body.classList.toggle('tribute-dolly', Boolean(showTribute));
-    if (!this.elements.tributeBanner) return;
-
-    this.elements.tributeBanner.hidden = !showTribute;
-    if (!showTribute) return;
-
-    const order = activeDollyOrder ? status : upcomingDollyOrder ? upcoming : recent;
-    if (this.elements.tributeMessage) {
-      if (activeDollyOrder) {
-        this.elements.tributeMessage.textContent = `The flag is lowered nationwide through ${this.formatEasternDate(order.expires)}.`;
-      } else if (upcomingDollyOrder) {
-        this.elements.tributeMessage.textContent = `The flag will be lowered nationwide from ${this.formatEasternDate(order.starts)} through ${this.formatEasternDate(order.expires)}.`;
-      } else {
-        this.elements.tributeMessage.textContent = `Flags were lowered nationwide from ${this.formatEasternDate(order.starts)} through ${this.formatEasternDate(order.expires)} in her memory.`;
-      }
-    }
-
-    if (this.elements.tributeSource) {
-      this.elements.tributeSource.href = order.source_url;
-    }
+  updateTribute() {
+    document.body.classList.remove('tribute-dolly');
   }
 
   formatEasternDate(dateString) {
@@ -493,7 +505,7 @@ export class FlagStatusApp {
 
   updatePageTitle(status) {
     const statusText = status.status === 'half-staff' ? 'Half-Staff' : 'Full-Staff';
-    document.title = `🇺🇸 ${statusText} | U.S. Flag Status Monitor`;
+    document.title = `${statusText} | U.S. Flag Status Monitor`;
   }
 
   updateEnhancedStatusDisplay(status) {
@@ -596,7 +608,9 @@ export class FlagStatusApp {
       }
       if (this.elements.statStreak) {
         this.elements.statStreak.textContent =
-          stats.currentRunDays === 0 ? 'Today' : `${stats.currentRunDays}d`;
+          stats.currentRunDays === 0
+            ? 'Today'
+            : `${stats.currentRunDays} day${stats.currentRunDays === 1 ? '' : 's'}`;
       }
     } catch (error) {
       console.warn('Unable to load verified history stats:', error);
@@ -677,7 +691,7 @@ export class FlagStatusApp {
     document.body.classList.toggle(CSS_CLASSES.DARK_THEME, isDark);
 
     if (this.elements.themeToggle) {
-      this.elements.themeToggle.innerHTML = `<span aria-hidden="true">${this.getThemeIcon()}</span>`;
+      this.elements.themeToggle.innerHTML = this.getThemeIcon();
       this.elements.themeToggle.setAttribute(
         'aria-label',
         `Current theme: ${this.theme}. Click to change.`
@@ -686,7 +700,11 @@ export class FlagStatusApp {
   }
 
   getThemeIcon() {
-    return { [THEMES.LIGHT]: '☀️', [THEMES.DARK]: '🌙', [THEMES.AUTO]: '🖥️' }[this.theme] || '🖥️';
+    return (
+      { [THEMES.LIGHT]: ICONS.sun, [THEMES.DARK]: ICONS.moon, [THEMES.AUTO]: ICONS.auto }[
+        this.theme
+      ] || ICONS.auto
+    );
   }
 
   async toggleNotifications() {
@@ -699,7 +717,7 @@ export class FlagStatusApp {
   updateNotificationButton() {
     if (!this.elements.notificationToggle) return;
     const status = this.notifications.getStatus();
-    this.elements.notificationToggle.innerHTML = `<span aria-hidden="true">${status.subscribed ? '🔔' : '🔕'}</span>`;
+    this.elements.notificationToggle.innerHTML = status.subscribed ? ICONS.bell : ICONS.bellOff;
     this.elements.notificationToggle.setAttribute(
       'aria-label',
       status.subscribed ? 'Disable notifications' : 'Enable notifications'
