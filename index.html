@@ -8,7 +8,7 @@
     <!-- SEO and Social Media -->
     <meta
       name="description"
-      content="A real-time, installable PWA that tracks whether the U.S. flag is at full-staff or half-staff, with live history, federal holiday context, and offline support."
+      content="Shows whether the U.S. flag is at full-staff or half-staff, with the reason, sources, verified history, and offline support."
     />
     <meta
       name="keywords"
@@ -22,7 +22,7 @@
     <meta property="og:title" content="U.S. Flag Status Monitor" />
     <meta
       property="og:description"
-      content="Real-time monitoring of the U.S. flag's staff position, with history and federal holiday context."
+      content="Whether the U.S. flag is at full-staff or half-staff, with the reason, sources, and history."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jacob-booth.github.io/flag-status-monitor/" />
@@ -34,14 +34,17 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="U.S. Flag Status Monitor" />
-    <meta name="twitter:description" content="Real-time monitoring of U.S. flag status" />
+    <meta
+      name="twitter:description"
+      content="Whether the U.S. flag is at full-staff or half-staff, with sources and history."
+    />
     <meta
       name="twitter:image"
       content="https://jacob-booth.github.io/flag-status-monitor/assets/og-image.png"
     />
 
     <!-- PWA -->
-    <meta name="theme-color" content="#3C3B6E" />
+    <meta name="theme-color" content="#e7e0d2" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Flag Monitor" />
@@ -58,7 +61,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -67,7 +70,7 @@
 
     <!-- Stylesheets -->
     <link rel="stylesheet" href="src/css/styles.css" />
-    <link rel="stylesheet" href="src/css/cinema.css" />
+    <link rel="stylesheet" href="src/css/app.css" />
 
     <!-- Structured Data -->
     <script type="application/ld+json">
@@ -75,7 +78,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "U.S. Flag Status Monitor",
-        "description": "Real-time monitoring of U.S. flag status",
+        "description": "Shows whether the U.S. flag is at full-staff or half-staff, with sources and history.",
         "url": "https://jacob-booth.github.io/flag-status-monitor/",
         "applicationCategory": "GovernmentApplication",
         "operatingSystem": "Any",
@@ -96,10 +99,7 @@
       <div class="header__container">
         <h1 class="header__title">
           <span class="header__mark" aria-hidden="true"></span>
-          <span class="header__wordmark">
-            <span class="header__kicker">United States</span>
-            Flag Monitor
-          </span>
+          <span class="header__wordmark">Flag Status Monitor</span>
         </h1>
 
         <!-- Control buttons -->
@@ -127,6 +127,7 @@
                 stroke-linejoin="round"
               />
             </svg>
+            <span class="btn__label">Refresh</span>
           </button>
 
           <button
@@ -201,6 +202,7 @@
                 stroke-linecap="round"
               />
             </svg>
+            <span class="btn__label">History</span>
           </button>
 
           <button
@@ -249,13 +251,31 @@
             </div>
           </div>
 
-          <p class="eyebrow">Staff position of the United States flag</p>
+          <p class="eyebrow">Current staff position</p>
           <h2 id="hero-title" class="hero__title">
             <span id="status-text" class="skeleton">Loading…</span>
           </h2>
           <p class="hero__subtitle" id="reason">
             Checking official sources for the current staff position…
           </p>
+          <p class="hero__facts">
+            <span id="hero-checked">Checking sources…</span>
+            <a
+              id="hero-source"
+              href="https://halfstaff.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Source</a
+            >
+          </p>
+          <div class="hero__scope">
+            <label for="state-select">Show status for</label>
+            <select
+              id="state-select"
+              class="state-select"
+              aria-label="Select flag status scope"
+            ></select>
+          </div>
 
           <div class="hero__stats" role="list" aria-label="At a glance">
             <div class="stat-chip" role="listitem">
@@ -289,16 +309,7 @@
       <!-- Status information -->
       <section class="status-section" aria-labelledby="status-heading">
         <div class="status-card">
-          <h2 id="status-heading" class="status-card__title">Detailed Status</h2>
-
-          <div class="status-card__state">
-            <label class="status-card__label" for="state-select">Scope</label>
-            <select
-              id="state-select"
-              class="state-select"
-              aria-label="Select flag status scope"
-            ></select>
-          </div>
+          <h2 id="status-heading" class="status-card__title">What this means</h2>
 
           <!-- Enhanced context information -->
           <div id="status-context" class="status-card__context" aria-live="polite">

@@ -1,7 +1,7 @@
 {
   "name": "flag-status-monitor",
   "version": "3.0.0",
-  "description": "A real-time, installable PWA that tracks the U.S. flag's official staff position with live updates, history, and accessible design.",
+  "description": "Shows whether the U.S. flag is at full-staff or half-staff, with the reason, sources, and verified history.",
   "main": "src/js/main.js",
   "type": "module",
   "scripts": {

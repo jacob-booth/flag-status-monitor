@@ -107,6 +107,8 @@ export class FlagStatusApp {
       lastUpdated: document.getElementById('last-updated'),
       lastChecked: document.getElementById('last-checked'),
       source: document.getElementById('source'),
+      heroChecked: document.getElementById('hero-checked'),
+      heroSource: document.getElementById('hero-source'),
       loadingOverlay: document.getElementById('loading-overlay'),
       refreshBtn: document.getElementById('refresh-btn'),
       themeToggle: document.getElementById('theme-toggle'),
@@ -309,6 +311,22 @@ export class FlagStatusApp {
     } else {
       this.elements.source.removeAttribute('href');
       this.elements.source.setAttribute('aria-disabled', 'true');
+    }
+    if (this.elements.heroChecked) {
+      const checkedAt = status.last_checked || status.last_updated;
+      this.elements.heroChecked.textContent = checkedAt
+        ? `Last checked ${this.formatDate(checkedAt)}`
+        : 'Check time unavailable';
+    }
+    if (this.elements.heroSource) {
+      this.elements.heroSource.textContent = status.source
+        ? `Source: ${status.source}`
+        : 'Source unavailable';
+      if (status.source_url) {
+        this.elements.heroSource.href = status.source_url;
+      } else {
+        this.elements.heroSource.removeAttribute('href');
+      }
     }
 
     this.elements.statusText.className = 'status-card__status';

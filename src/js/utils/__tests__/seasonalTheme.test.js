@@ -56,16 +56,12 @@ describe('applySeasonalTheme', () => {
     expect(root.classList.contains('season-christmas')).toBe(true);
     expect(root.classList.contains('season-new-year')).toBe(false);
     expect(root.dataset.season).toBe('christmas');
-    expect(root.querySelector('#christmas-scene')).not.toBeNull();
-    expect(root.querySelectorAll('.christmas-flake').length).toBeGreaterThan(20);
-    expect(root.querySelector('.christmas-flake')?.textContent).toBe('');
+    expect(root.querySelector('#christmas-scene')).toBeNull();
 
     applySeasonalTheme(root, new Date('2027-01-01T15:00:00Z'));
     expect(root.classList.contains('season-christmas')).toBe(false);
     expect(root.classList.contains('season-new-year')).toBe(true);
     expect(root.dataset.season).toBe('new-year');
-    expect(root.querySelector('#christmas-scene')).toBeNull();
-
     applySeasonalTheme(root, new Date('2027-06-01T15:00:00Z'));
     expect(root.className).toBe('');
     expect(root.dataset.season).toBeUndefined();
