@@ -302,10 +302,10 @@ body.season-winter .hero {
 }
 
 .flag-display-container {
-  --flag-fly: 266px;
-  --flag-hoist: 140px;
-  --pole-width: 8px;
-  --pole-height: 196px;
+  --flag-fly: 285px;
+  --flag-hoist: 150px;
+  --pole-width: 9px;
+  --pole-height: 280px;
   min-height: 0;
 }
 
@@ -331,7 +331,7 @@ body.season-winter .hero {
 }
 
 .flag.half-staff {
-  top: 48px;
+  top: 118px;
 }
 
 .flag-shadow {
@@ -379,7 +379,7 @@ body.season-winter .hero {
 }
 
 .btn--primary {
-  background: var(--accent-primary);
+  background: #1f4e79;
   color: #ffffff;
 }
 
@@ -418,13 +418,13 @@ body.season-winter .hero {
   }
 
   .flag-display-container {
-    --flag-fly: 228px;
-    --flag-hoist: 120px;
-    --pole-height: 168px;
+    --flag-fly: 247px;
+    --flag-hoist: 130px;
+    --pole-height: 240px;
   }
 
   .flag.half-staff {
-    top: 40px;
+    top: 100px;
   }
 
   .btn--icon .btn__label {

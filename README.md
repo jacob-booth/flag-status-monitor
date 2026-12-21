@@ -4,6 +4,8 @@ Flag Status Monitor shows whether the United States flag is flying at full-staff
 
 **Live site:** [jacob-booth.github.io/flag-status-monitor](https://jacob-booth.github.io/flag-status-monitor/)
 
+![Flag Status Monitor showing the current staff position, source, and flag](public/assets/demo.gif)
+
 [![CI](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/ci.yml)
 [![Deploy](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/deploy.yml/badge.svg)](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/deploy.yml)
 [![Production Health](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/status-health.yml/badge.svg)](https://github.com/jacob-booth/flag-status-monitor/actions/workflows/status-health.yml)
