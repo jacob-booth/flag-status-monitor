@@ -3,6 +3,8 @@
  * Christmas → New Year → Winter, then back to the default brand.
  */
 
+import { syncChristmasDecorations } from './christmasDecor.js';
+
 export const SEASONAL_THEME_IDS = Object.freeze({
   CHRISTMAS: 'christmas',
   NEW_YEAR: 'new-year',
@@ -100,6 +102,8 @@ export function applySeasonalTheme(root = document.body, date = new Date()) {
     if (theme) root.dataset.season = theme;
     else delete root.dataset.season;
   }
+
+  syncChristmasDecorations(root, theme);
 
   return theme;
 }

@@ -1,0 +1,578 @@
+/**
+ * Cinema skin
+ * A directed, handmade surface: limestone, brass, cloth, and practical light.
+ */
+
+body {
+  background-color: var(--bg-primary);
+  background-image:
+    radial-gradient(1200px 700px at 50% -10%, rgba(255, 250, 240, 0.45), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 28%);
+}
+
+.dark-theme body,
+body.dark-theme {
+  background-image:
+    radial-gradient(900px 520px at 70% 8%, rgba(167, 132, 74, 0.08), transparent 50%),
+    linear-gradient(180deg, #121316, #0d0e10 40%);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.11;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+}
+
+body.dark-theme::before {
+  mix-blend-mode: overlay;
+  opacity: 0.16;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 39;
+  background: radial-gradient(ellipse at center, transparent 52%, rgba(20, 16, 12, 0.18) 100%);
+}
+
+body.dark-theme::after {
+  background: radial-gradient(ellipse at center, transparent 48%, rgba(0, 0, 0, 0.48) 100%);
+}
+
+.icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  display: block;
+}
+
+.header {
+  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-gold) 28%, var(--border-color));
+}
+
+.header__container {
+  height: 5rem;
+}
+
+.header__title {
+  font-family: var(--font-family-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  gap: 0.75rem;
+}
+
+.header__mark {
+  width: 1.7rem;
+  height: 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--flag-blue) 70%, black);
+  background:
+    linear-gradient(#3c3b6e 0 54%, transparent 54%),
+    repeating-linear-gradient(180deg, #b22234 0 14%, #f7f3ea 14% 28%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset;
+}
+
+.header__wordmark {
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+
+.header__kicker {
+  font-family: var(--font-family-sans);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin-bottom: 0.2rem;
+}
+
+.btn--icon {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 999px;
+  color: var(--text-secondary);
+}
+
+.btn--icon:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.main {
+  gap: 2.75rem;
+}
+
+.hero,
+body.season-christmas .hero,
+body.season-new-year .hero,
+body.season-winter .hero {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0.25rem 0 0;
+  overflow: visible;
+  border-radius: 0;
+}
+
+.hero::before {
+  display: none;
+}
+
+.hero__title {
+  font-family: var(--font-family-display);
+  font-size: clamp(3.4rem, 8vw, 6.4rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  color: var(--text-primary);
+  margin: 0.35rem 0 1rem;
+}
+
+.hero__title .half-staff,
+.hero__title .full-staff,
+#status-text.half-staff,
+#status-text.full-staff {
+  background: none;
+  padding: 0;
+  color: inherit;
+}
+
+#status-text.status-card__status,
+#status-text.status-card__status.full-staff,
+#status-text.status-card__status.half-staff,
+#status-text.status-card__status.error {
+  display: inline;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  font: inherit;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+#status-text.half-staff {
+  color: #8c2f39;
+}
+
+.dark-theme #status-text.half-staff {
+  color: #e4b4ae;
+}
+
+.eyebrow {
+  letter-spacing: 0.2em;
+  color: var(--accent-gold);
+}
+
+.hero__subtitle {
+  font-family: var(--font-family-display);
+  font-size: 1.2rem;
+  font-style: italic;
+  max-width: 34ch;
+  color: var(--text-secondary);
+}
+
+.live-pill,
+.season-pill,
+.current-date {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  text-transform: none;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+
+.live-pill {
+  color: var(--text-secondary);
+}
+
+.season-pill {
+  color: var(--accent-primary);
+  font-family: var(--font-family-display);
+  font-style: italic;
+}
+
+.hero__stats {
+  gap: 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+  padding: 0.9rem 0;
+}
+
+.stat-chip {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0 1rem 0 0;
+}
+
+.stat-chip + .stat-chip {
+  border-left: 1px solid var(--border-color);
+  padding-left: 1rem;
+}
+
+.stat-chip__value {
+  font-family: var(--font-family-display);
+  font-weight: 600;
+}
+
+.status-card {
+  background: color-mix(in srgb, var(--bg-secondary) 92%, white);
+  border-radius: 2px;
+  box-shadow: none;
+  border: 1px solid var(--border-color);
+}
+
+.status-card__title,
+.verification-panel__title,
+.modal__title {
+  font-family: var(--font-family-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.btn--primary {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  border-radius: 999px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  padding: 0.85rem 1.3rem;
+}
+
+.btn--secondary {
+  border-radius: 999px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  background: transparent;
+}
+
+.flag-display-container {
+  --flag-fly: 380px;
+  --flag-hoist: 200px;
+  --pole-width: 13px;
+  --pole-height: 540px;
+  min-height: 500px;
+}
+
+.flag-section {
+  position: relative;
+}
+
+.flag-section::after {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 12%;
+  bottom: 8%;
+  height: 28px;
+  background: radial-gradient(ellipse at center, rgba(28, 23, 18, 0.22), transparent 70%);
+  pointer-events: none;
+}
+
+.flag-stage {
+  position: absolute;
+  inset: 8% 6% 18%;
+  background: radial-gradient(circle at 50% 40%, rgba(255, 236, 196, 0.38), transparent 62%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.dark-theme .flag-stage {
+  background: radial-gradient(circle at 50% 38%, rgba(255, 214, 140, 0.22), transparent 64%);
+}
+
+.flag-container {
+  filter: none;
+}
+
+.pole {
+  background: linear-gradient(90deg, #5c4524, #c4a36a 38%, #8a6a38 62%, #4d391c);
+  border-radius: 999px;
+  box-shadow:
+    inset 1px 0 0 rgba(255, 236, 196, 0.35),
+    8px 0 18px rgba(20, 16, 12, 0.18);
+}
+
+.pole::before {
+  display: none;
+}
+
+.pole__finial {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  width: 14px;
+  height: 22px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #f0d7a0, #a7844a 55%, #6d5428);
+  clip-path: polygon(50% 0, 100% 38%, 72% 38%, 72% 100%, 28% 100%, 28% 38%, 0 38%);
+}
+
+.pole__collar {
+  position: absolute;
+  top: 10px;
+  left: -3px;
+  width: 18px;
+  height: 6px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #6d5428, #e2c48a, #6d5428);
+}
+
+.pole__wreath {
+  display: none;
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  width: 54px;
+  height: 54px;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+
+.flag-section--christmas .pole__wreath,
+.season-christmas .pole__wreath {
+  display: block;
+}
+
+.wreath {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 6px 8px rgba(20, 16, 12, 0.28));
+}
+
+.flag {
+  border: 0;
+  border-radius: 1px;
+  box-shadow:
+    0 18px 30px -18px rgba(20, 16, 12, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.25) inset;
+  animation: cloth 9s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+.flag__weave,
+.flag__light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.flag__weave {
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23c)' opacity='.7'/%3E%3C/svg%3E");
+}
+
+.flag__light {
+  background: linear-gradient(
+    105deg,
+    rgba(20, 16, 12, 0.22) 0%,
+    rgba(255, 255, 255, 0.16) 18%,
+    rgba(20, 16, 12, 0.08) 36%,
+    rgba(255, 255, 255, 0.12) 58%,
+    rgba(20, 16, 12, 0.2) 78%,
+    rgba(20, 16, 12, 0.32) 100%
+  );
+  mix-blend-mode: multiply;
+}
+
+.flag-shadow {
+  opacity: 0.7;
+}
+
+.flag-plinth {
+  position: absolute;
+  left: -10px;
+  bottom: 0;
+  width: 34px;
+  height: 10px;
+  background: linear-gradient(180deg, #8a6a38, #4d391c);
+  border-radius: 1px;
+  box-shadow: 0 8px 16px rgba(20, 16, 12, 0.25);
+}
+
+@keyframes cloth {
+  0%,
+  100% {
+    transform: perspective(900px) rotateY(0deg) rotateZ(0deg);
+  }
+  40% {
+    transform: perspective(900px) rotateY(-5deg) rotateZ(0.4deg);
+  }
+  70% {
+    transform: perspective(900px) rotateY(2.4deg) rotateZ(-0.3deg);
+  }
+}
+
+.flag.loading {
+  animation:
+    pulse 1.8s ease-in-out infinite,
+    cloth 9s ease-in-out infinite;
+}
+
+.season-christmas .flag-stage {
+  background: radial-gradient(circle at 50% 36%, rgba(255, 214, 140, 0.42), transparent 64%);
+}
+
+.season-christmas .hero::after,
+.flag-section--christmas .pole::after {
+  display: none;
+}
+
+.christmas-scene {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.christmas-frost {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.28), transparent 28%),
+    radial-gradient(circle at 88% 0%, rgba(255, 255, 255, 0.18), transparent 24%);
+}
+
+.dark-theme .christmas-frost {
+  background:
+    radial-gradient(circle at 18% 0%, rgba(196, 161, 90, 0.12), transparent 30%),
+    radial-gradient(circle at 80% 10%, rgba(180, 210, 200, 0.08), transparent 26%);
+}
+
+.christmas-flake {
+  position: absolute;
+  top: -6%;
+  left: var(--flake-left);
+  width: var(--flake-size);
+  height: var(--flake-size);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #cfc6b6 72%, transparent 74%);
+  opacity: calc(var(--flake-opacity) + 0.18);
+  filter: blur(var(--flake-blur));
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+  animation: christmas-snowfall var(--flake-duration) linear var(--flake-delay) infinite;
+}
+
+.dark-theme .christmas-flake {
+  background: radial-gradient(circle at 35% 30%, #fff, #c9d4d0 68%, transparent 72%);
+}
+
+.history-modal__container,
+.modal__container {
+  border-radius: 2px;
+  box-shadow: 0 30px 80px -36px rgba(20, 16, 12, 0.55);
+}
+
+.history-modal__title,
+.history-stat__value {
+  font-family: var(--font-family-display);
+}
+
+.timeline-item__icon {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.footer {
+  background: transparent;
+  border-top: 1px solid var(--border-color);
+}
+
+.footer__text,
+.footer__link,
+.footer__meta {
+  letter-spacing: 0.01em;
+}
+
+@media (max-width: 1023px) {
+  .hero {
+    padding: 0;
+    text-align: left;
+  }
+
+  .hero__meta,
+  .hero__stats {
+    justify-content: flex-start;
+  }
+
+  .hero__subtitle {
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 768px) {
+  .header__kicker {
+    display: none;
+  }
+
+  .header__title {
+    font-size: 1.15rem;
+    white-space: nowrap;
+  }
+
+  .btn--icon {
+    width: 2.05rem;
+    height: 2.05rem;
+  }
+
+  .hero__title {
+    font-size: clamp(2.8rem, 14vw, 4.2rem);
+  }
+
+  .hero__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .stat-chip__value {
+    font-size: 1.15rem;
+  }
+
+  .flag-display-container {
+    --flag-fly: 285px;
+    --flag-hoist: 150px;
+    --pole-height: 400px;
+    min-height: 360px;
+  }
+
+  .stat-chip {
+    padding-right: 0.6rem;
+  }
+
+  .stat-chip + .stat-chip {
+    padding-left: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flag,
+  .flag.loading,
+  .christmas-flake {
+    animation: none;
+  }
+}
+
+@media print {
+  body::before,
+  body::after,
+  .christmas-scene {
+    display: none !important;
+  }
+}

@@ -50,6 +50,7 @@ When a source fails, the checker records the last successful payload rather than
 | 📱 **Installable PWA**           | Add-to-home-screen support with offline caching via a service worker — no stale "Lighthouse score" promises, just a real `sw.js` you can read. |
 | ♿ **Accessible by default**     | Semantic landmarks, skip link, live regions, full keyboard support, and `prefers-reduced-motion` / `prefers-contrast` handling.                |
 | 🌓 **Light / dark / auto theme** | Respects system preference, with a one-click override.                                                                                         |
+| 🎄 **Seasonal themes**           | Christmas, New Year’s, and Winter chrome follow the Eastern calendar, with a fully dressed Christmas scene in December.                        |
 
 ## 🖥️ Tech Stack
 

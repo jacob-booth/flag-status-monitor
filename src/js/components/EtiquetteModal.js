@@ -12,7 +12,7 @@ export class EtiquetteModal {
     this.modal = new Modal({
       id: 'etiquette-modal',
       title: 'U.S. Flag Etiquette',
-      icon: '📖',
+      icon: '',
       wide: true,
       bodyHTML: this.renderBody()
     });

@@ -4,6 +4,8 @@
  */
 
 import { ANIMATION_CONFIG, CSS_CLASSES, FLAG_POSITIONS, ARIA_LABELS } from '../config/constants.js';
+import { createUSFlagSVG } from '../utils/usFlag.js';
+import { WREATH_SVG } from '../utils/icons.js';
 
 /**
  * Flag Display Component
@@ -36,17 +38,21 @@ export class FlagDisplay {
    * Create the flag HTML structure
    */
   createFlagStructure() {
-    // Stripes + star field are pure CSS so first paint avoids 50+ DOM nodes.
     this.container.innerHTML = `
       <div class="flag-container" role="img" aria-label="${ARIA_LABELS.FLAG}" aria-describedby="flag-status-live">
-        <div class="pole" aria-hidden="true"></div>
+        <div class="flag-stage" aria-hidden="true"></div>
+        <div class="pole" aria-hidden="true">
+          <span class="pole__finial"></span>
+          <span class="pole__wreath">${WREATH_SVG}</span>
+          <span class="pole__collar"></span>
+        </div>
         <div class="flag" id="flag">
-          <div class="stripes" aria-hidden="true"></div>
-          <div class="union" aria-hidden="true">
-            <div class="stars" aria-hidden="true"></div>
-          </div>
+          ${createUSFlagSVG({ className: 'us-flag' })}
+          <span class="flag__weave" aria-hidden="true"></span>
+          <span class="flag__light" aria-hidden="true"></span>
         </div>
         <div class="flag-shadow" aria-hidden="true"></div>
+        <div class="flag-plinth" aria-hidden="true"></div>
       </div>
     `;
 
@@ -91,11 +97,12 @@ export class FlagDisplay {
       }
     });
 
-    // Reduced motion preference
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    mediaQuery.addEventListener('change', () => {
-      this.updateAnimationPreferences();
-    });
+    if (typeof window.matchMedia === 'function') {
+      const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      mediaQuery.addEventListener?.('change', () => {
+        this.updateAnimationPreferences();
+      });
+    }
   }
 
   /**
